@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雨景的图书馆</title>
+<style>
+:root{--night:#0a1410;--deep:#0f2218;--wood:#3b2817;--wood2:#241708;--cream:#e9dcc3;--gold:#d8a94f;--mist:rgba(200,225,215,.07)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;color:var(--cream);min-height:100vh;background:radial-gradient(120% 90% at 50% 0%,#12281c 0%,var(--night) 60%,#060d09 100%);overflow-x:hidden}
+::selection{background:var(--gold);color:#241708}
+#rain{position:fixed;inset:0;z-index:2;pointer-events:none}
+#trees{position:fixed;left:0;right:0;bottom:0;z-index:1;pointer-events:none}
+.tree{position:absolute;bottom:0;background:linear-gradient(180deg,#0d1d13 0%,#08120c 100%);clip-path:polygon(50% 0,61% 26%,100% 26%,72% 53%,100% 100%,0 100%,28% 53%,0 26%,39% 26%);transform-origin:bottom center}
+.mist{position:fixed;z-index:1;border-radius:50%;filter:blur(40px);opacity:.5;pointer-events:none;animation:drift 26s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateX(-4%)}50%{transform:translateX(4%)}}
+@media (prefers-reduced-motion:reduce){.mist,.tree{animation:none}}
+header{position:relative;z-index:3;text-align:center;padding:7rem 1.5rem 4rem;background:linear-gradient(180deg,rgba(8,15,11,.10),rgba(8,15,11,.78)),url("雨景的图书馆_files/forest2.jpg") center 28%/cover no-repeat}
+.bg{position:fixed;inset:0;z-index:0}
+.bg img{width:100%;height:100%;object-fit:cover;display:block}
+.bg .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,15,11,.16),rgba(8,15,11,.32) 45%,rgba(6,12,8,.6))}
+.eyebrow{font-size:.7rem;letter-spacing:.6em;color:rgba(233,220,195,.6);text-transform:uppercase}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(2.2rem,6vw,4.2rem);letter-spacing:.12em;margin-top:.8rem;text-shadow:0 0 30px rgba(216,169,79,.25)}
+h1 .dot{color:var(--gold)}
+.sub{margin-top:1rem;font-size:.9rem;letter-spacing:.35em;color:rgba(233,220,195,.65)}
+.rain-hint{margin-top:1.4rem;font-size:.76rem;letter-spacing:.14em;color:rgba(233,220,195,.5)}
+main{position:relative;z-index:3;max-width:1240px;margin:0 auto;padding:0 4vw 6rem}.shelf{position:relative;margin-bottom:4.5rem;padding:2rem 1.6rem 2.6rem;background:linear-gradient(180deg,rgba(10,20,14,.22),rgba(8,16,11,.10));border:1px solid rgba(233,220,195,.14);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.shelf-head{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.level{font-family:Georgia,serif;font-size:.7rem;letter-spacing:.3em;color:var(--gold);border:1px solid rgba(216,169,79,.4);border-radius:999px;padding:.2rem .7rem}
+.zh{font-family:Georgia,"Songti SC",serif;font-size:1.6rem;letter-spacing:.2em;color:var(--cream)}
+.en{font-size:.66rem;letter-spacing:.4em;color:rgba(233,220,195,.5)}
+.shelf .count{margin-left:auto;font-size:.72rem;letter-spacing:.14em;color:rgba(233,220,195,.55)}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:1.1rem;align-items:end}
+.book{position:relative;cursor:pointer;transition:transform .25s ease,filter .25s ease;display:flex;flex-direction:column;align-items:center}
+.book:hover{transform:translateY(-8px)}
+.cov{width:100%;aspect-ratio:3/4.4;border-radius:4px 9px 9px 4px;display:flex;flex-direction:column;justify-content:space-between;padding:.55rem .5rem .5rem .75rem;box-shadow:inset -6px 0 14px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.4);position:relative;transition:filter .3s ease,opacity .3s ease}
+.cov::before{content:"";position:absolute;left:3px;top:4px;bottom:4px;width:2px;background:rgba(255,255,255,.22);border-radius:2px}
+.cat{font-size:.5rem;letter-spacing:.22em;opacity:.75;font-family:Georgia,serif}
+.tt{font-family:Georgia,"Songti SC",serif;font-size:.92rem;line-height:1.35;letter-spacing:.06em;text-shadow:0 1px 3px rgba(0,0,0,.5);font-weight:600}
+.au{font-size:.58rem;opacity:.8;letter-spacing:.04em}
+.book .cov{filter:grayscale(.9) brightness(.5)}
+.book.lit .cov{filter:none;box-shadow:inset -6px 0 14px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.4),0 0 18px rgba(216,169,79,.35)}
+.book.lit::after{content:"✓ 已读";position:absolute;top:-8px;right:-8px;background:var(--gold);color:#241708;font-size:.58rem;letter-spacing:.08em;padding:.14rem .45rem;border-radius:999px;box-shadow:0 3px 10px rgba(216,169,79,.5);z-index:2}
+.board{margin-top:1.6rem;height:12px;border-radius:4px;background:linear-gradient(180deg,rgba(74,51,32,.55),rgba(42,28,16,.5));box-shadow:0 8px 16px rgba(0,0,0,.3);position:relative;backdrop-filter:blur(1px)}
+.board::before{content:"";position:absolute;left:0;right:0;top:2px;height:3px;background:rgba(255,255,255,.08)}
+.lantern{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:26px;height:26px;background:radial-gradient(circle,#ffd98a 0%,#d8a94f 45%,rgba(216,169,79,0) 72%);border-radius:50%;filter:blur(2px);opacity:.85;pointer-events:none}
+.panel{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;flex-direction:column;gap:.5rem;align-items:flex-end}
+.stats{font-size:.74rem;letter-spacing:.1em;background:rgba(10,20,14,.88);border:1px solid rgba(216,169,79,.35);color:var(--cream);padding:.45rem .9rem;border-radius:999px;backdrop-filter:blur(6px)}
+.pbtn{border:none;border-radius:999px;padding:.45rem .95rem;font-size:.78rem;cursor:pointer;font-family:inherit;letter-spacing:.08em;background:var(--gold);color:#241708;box-shadow:0 4px 14px rgba(216,169,79,.35);transition:transform .15s}
+.pbtn.ghost{background:rgba(10,20,14,.8);color:var(--cream);border:1px solid rgba(233,220,195,.25)}
+.pbtn:hover{transform:translateY(-2px)}
+footer{position:relative;z-index:3;text-align:center;padding:2rem 1rem 3.4rem;font-size:.76rem;letter-spacing:.2em;color:rgba(233,220,195,.45)}
+footer b{color:var(--gold);font-family:Georgia,serif;letter-spacing:.3em}
+@media(max-width:640px){.zh{font-size:1.25rem}.books{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.8rem}.panel{right:10px;bottom:10px}}</style>
+</head>
+<body>
+<div class="bg"><img src="雨景的图书馆_files/forest1.jpg" alt="森林"><div class="shade"></div></div>
+<div class="mist" style="top:12%;left:8%;width:420px;height:260px;background:rgba(160,200,185,.14)"></div>
+<div class="mist" style="top:40%;right:6%;width:500px;height:300px;background:rgba(140,180,165,.10);animation-delay:-8s"></div>
+<div class="mist" style="top:70%;left:20%;width:460px;height:280px;background:rgba(120,160,145,.10);animation-delay:-16s"></div>
+<canvas id="rain"></canvas>
+<header>
+  <div class="eyebrow">Rain View Library</div>
+  <h1>雨景的图书馆<span class="dot">.</span></h1>
+  <div class="sub">六层书架 · 六十本必读 · 读完点亮</div>
+  <div class="rain-hint">点封面即可点亮「已读」· 数据自动保存在本机</div>
+</header>
+<main>
+  <section class="shelf" id="finance" data-zh="金融" data-en="FINANCE">
+    <div class="shelf-head"><span class="level">第 1 层</span><span class="zh">金融</span><span class="en">FINANCE</span><span class="count">已读 0 / 10</span></div>
+    <div class="books"></div><div class="board"><div class="lantern"></div></div>
+  </section>
+  <section class="shelf" id="literature" data-zh="文学" data-en="LITERATURE">
+    <div class="shelf-head"><span class="level">第 2 层</span><span class="zh">文学</span><span class="en">LITERATURE</span><span class="count">已读 0 / 10</span></div>
+    <div class="books"></div><div class="board"><div class="lantern"></div></div>
+  </section>
+  <section class="shelf" id="mystery" data-zh="推理" data-en="MYSTERY">
+    <div class="shelf-head"><span class="level">第 3 层</span><span class="zh">推理</span><span class="en">MYSTERY</span><span class="count">已读 0 / 10</span></div>
+    <div class="books"></div><div class="board"><div class="lantern"></div></div>
+  </section>
+  <section class="shelf" id="philosophy" data-zh="哲学" data-en="PHILOSOPHY">
+    <div class="shelf-head"><span class="level">第 4 层</span><span class="zh">哲学</span><span class="en">PHILOSOPHY</span><span class="count">已读 0 / 10</span></div>
+    <div class="books"></div><div class="board"><div class="lantern"></div></div>
+  </section>
+  <section class="shelf" id="scifi" data-zh="科幻" data-en="SCI-FI">
+    <div class="shelf-head"><span class="level">第 5 层</span><span class="zh">科幻</span><span class="en">SCI-FI</span><span class="count">已读 0 / 10</span></div>
+    <div class="books"></div><div class="board"><div class="lantern"></div></div>
+  </section>
+  <section class="shelf" id="history" data-zh="历史" data-en="HISTORY">
+    <div class="shelf-head"><span class="level">第 6 层</span><span class="zh">历史</span><span class="en">HISTORY</span><span class="count">已读 0 / 10</span></div>
+    <div class="books"></div><div class="board"><div class="lantern"></div></div>
+  </section>
+</main>
+<footer><b>雨景的图书馆</b> · 雨夜读书，点亮每一本读过的书</footer>
+<div class="panel">
+  <div class="stats" id="stats">已读 0 / 60</div>
+  <button class="pbtn ghost" id="resetBtn">清除已读</button>
+</div>
+<script>var DATA={
+finance:{c1:"#2f5d46",c2:"#122b1c",books:[
+["证券分析","本杰明·格雷厄姆"],["聪明的投资者","本杰明·格雷厄姆"],["漫步华尔街","伯顿·马尔基尔"],["穷查理宝典","查理·芒格"],["金融炼金术","乔治·索罗斯"],["巴菲特致股东的信","沃伦·巴菲特"],["黑天鹅","纳西姆·塔勒布"],["随机漫步的傻瓜","纳西姆·塔勒布"],["经济学原理","曼昆"],["国富论","亚当·斯密"]]},
+literature:{c1:"#6b2f2f",c2:"#27100f",books:[
+["百年孤独","加西亚·马尔克斯"],["红楼梦","曹雪芹"],["战争与和平","列夫·托尔斯泰"],["活着","余华"],["围城","钱钟书"],["月亮与六便士","毛姆"],["追风筝的人","卡勒德·胡赛尼"],["1984","乔治·奥威尔"],["人间失格","太宰治"],["局外人","加缪"]]},
+mystery:{c1:"#2c3e6b",c2:"#0e1736",books:[
+["福尔摩斯探案全集","柯南·道尔"],["东方快车谋杀案","阿加莎·克里斯蒂"],["无人生还","阿加莎·克里斯蒂"],["罗杰疑案","阿加莎·克里斯蒂"],["嫌疑人X的献身","东野圭吾"],["白夜行","东野圭吾"],["恶意","东野圭吾"],["漫长的告别","雷蒙德·钱德勒"],["达·芬奇密码","丹·布朗"],["雪人","尤·奈斯博"]]},
+philosophy:{c1:"#4a3b2a",c2:"#1e1810",books:[
+["理想国","柏拉图"],["苏格拉底的申辩","柏拉图"],["沉思录","马可·奥勒留"],["查拉图斯特拉如是说","尼采"],["人生的智慧","叔本华"],["西西弗神话","加缪"],["存在与时间","海德格尔"],["纯粹理性批判","康德"],["伦理学","斯宾诺莎"],["中国哲学简史","冯友兰"]]},
+scifi:{c1:"#14444f",c2:"#071d24",books:[
+["三体","刘慈欣"],["球状闪电","刘慈欣"],["沙丘","弗兰克·赫伯特"],["基地","艾萨克·阿西莫夫"],["银河帝国","艾萨克·阿西莫夫"],["2001太空漫游","阿瑟·克拉克"],["你一生的故事","特德·姜"],["仿生人会梦见电子羊吗","菲利普·迪克"],["火星救援","安迪·威尔"],["海伯利安","丹·西蒙斯"]]},
+history:{c1:"#5a4426",c2:"#231a0d",books:[
+["人类简史","尤瓦尔·赫拉利"],["万历十五年","黄仁宇"],["全球通史","斯塔夫里阿诺斯"],["史记","司马迁"],["枪炮、病菌与钢铁","贾雷德·戴蒙德"],["明朝那些事儿","当年明月"],["叫魂","孔飞力"],["历史的教训","威尔·杜兰特"],["第三帝国的兴亡","威廉·夏伊勒"],["丝绸之路","彼得·弗兰科潘"]]}
+};(function(){
+"use strict";
+var KEY="rain_library_v1";
+var defs={read:{}};
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"{}");return Object.assign({},JSON.parse(JSON.stringify(defs)),s);}catch(e){return JSON.parse(JSON.stringify(defs));}}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}updateStats();}
+function $(s){return document.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function updateStats(){
+  var n=Object.keys(S.read).filter(function(k){return S.read[k];}).length;
+  var el=$("#stats");if(el)el.textContent="已读 "+n+" / 60";
+  Object.keys(DATA).forEach(function(id){
+    var sec=document.getElementById(id),cnt=sec?sec.querySelector(".count"):null;
+    if(cnt){var c=0;DATA[id].books.forEach(function(b,i){if(S.read[id+"-"+i])c++;});cnt.textContent="已读 "+c+" / 10";}
+  });
+}
+/* 渲染书架 */
+Object.keys(DATA).forEach(function(id){
+  var sec=document.getElementById(id),box=sec.querySelector(".books");
+  DATA[id].books.forEach(function(b,i){
+    var bk=document.createElement("div");bk.className="book";bk.dataset.id=id+"-"+i;
+    bk.innerHTML='<div class="cov" style="background:linear-gradient(165deg,'+DATA[id].c1+' 0%,'+DATA[id].c2+' 100%)"><div class="cat">'+sec.dataset.en+'</div><div class="tt">'+b[0]+'</div><div class="au">'+b[1]+'</div></div>';
+    box.appendChild(bk);
+  });
+});
+/* 点亮交互 */
+document.addEventListener("click",function(e){
+  var bk=e.target.closest(".book");
+  if(!bk)return;
+  var id=bk.dataset.id;
+  S.read[id]=!S.read[id];
+  bk.classList.toggle("lit",S.read[id]);
+  save();
+});
+
+/* 雨 */
+(function(){
+  var cv=document.getElementById("rain"),ctx=cv.getContext("2d"),W,H;
+  function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  rs();addEventListener("resize",rs);
+  var drops=[];
+  for(var i=0;i<140;i++){drops.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,l:11+Math.random()*15,s:7+Math.random()*6,w:Math.random()*1.6+0.4});}
+  var wind=-1.6;
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    ctx.lineCap="round";
+    for(var i=0;i<drops.length;i++){
+      var d=drops[i];
+      ctx.strokeStyle="rgba(205,225,240,"+(0.18+0.2*Math.random())+")";
+      ctx.lineWidth=d.w;
+      ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+wind*1.4,d.y+d.l);ctx.stroke();
+      d.y+=d.s;d.x+=wind;
+      if(d.y>H){d.y=-18;d.x=Math.random()*W;}
+    }
+    requestAnimationFrame(tick);
+  }
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)tick();
+})();
+/* 初始化 */
+$$(".book").forEach(function(b){if(S.read[b.dataset.id])b.classList.add("lit");});
+$("#resetBtn").addEventListener("click",function(){
+  if(confirm("确定清除所有「已读」标记？")){
+    localStorage.removeItem(KEY);S=JSON.parse(JSON.stringify(defs));
+    $$(".book").forEach(function(b){b.classList.remove("lit");});updateStats();
+  }
+});
+updateStats();
+})();
+</script>
+</body>
+</html>
